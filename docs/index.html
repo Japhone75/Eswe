@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0a0a1a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>ENGWE Speed Tool</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div id="headerTitle" class="header-title">ENGWE Speed Tool</div>
+    <div id="connPill" class="conn-pill">
+      <span class="conn-dot"></span>
+      <span id="connPillText">Desconectada</span>
+    </div>
+  </header>
+
+  <div id="toast" class="toast"></div>
+
+  <main class="app-main">
+    <!-- TAB 1: SCAN -->
+    <section id="tab-scan" class="tab-panel active">
+      <div id="bleWarning" class="ble-warning">
+        <strong>Este navegador no soporta Web Bluetooth.</strong><br />
+        En iPhone, abre esta dirección desde la app gratuita <strong>Bluefy</strong> (disponible en la App Store). En Android o PC puedes usar Google Chrome.
+      </div>
+
+      <div class="hero-brand">
+        <h1>⚡ ENGWE Speed Tool</h1>
+        <p>Versión Web Bluetooth · Sin caducidad · Open Source</p>
+      </div>
+
+      <button id="btnScanEngwe" class="btn-primary">
+        <span>ᛒ Conectar bici ENGWE</span>
+        <span class="sub">Bluetooth LE · Enciende la bici primero</span>
+      </button>
+
+      <button id="btnScanAll" class="btn-secondary">
+        Buscar todos los dispositivos BLE (si no aparece)
+      </button>
+
+      <button id="btnDisconnectScan" class="btn-danger" style="display:none;">
+        Desconectar bicicleta
+      </button>
+
+      <div id="scanStatus" class="card status-box">
+        Asegúrate de que tu ENGWE está encendida y cerca.<br />
+        La bici emite señal lentamente; si tarda unos segundos, es normal.
+      </div>
+
+      <button id="btnDemoScan" class="btn-ghost">
+        ▶ Probar en Modo Demo (sin bici)
+      </button>
+    </section>
+
+    <!-- TAB 2: DASHBOARD -->
+    <section id="tab-dashboard" class="tab-panel">
+      <div class="demo-banner">
+        <span>▶ MODO DEMO activo</span>
+        <button class="btn-exit-demo">Salir</button>
+      </div>
+
+      <div id="dashEmpty" class="empty-state">
+        <div class="icon">ᛒ</div>
+        <h2>No conectada</h2>
+        <p>Ve a la pestaña <strong>Conectar</strong> para enlazar tu bicicleta.</p>
+      </div>
+
+      <div id="dashContent" style="display:none; flex-direction:column; gap:12px;">
+        <div class="model-row">
+          <div id="dashModel" class="model-name">ENGWE</div>
+          <span id="dashBadge" class="badge unverified">Sin verificar</span>
+        </div>
+
+        <div class="speed-card">
+          <div class="speed-label">Velocidad actual</div>
+          <div class="speed-value-row">
+            <span id="dashSpeed" class="speed-value">0.0</span>
+            <span class="speed-unit">km/h</span>
+          </div>
+          <div class="speed-meta">
+            <span id="dashMaxSpeed">Máx: 0.0 km/h</span>
+            <span id="dashLimit" class="limit-pill" style="display:none;">Límite: 25 km/h</span>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div id="statBattery" class="stat-val">--%</div>
+            <div class="stat-lbl">Batería</div>
+          </div>
+          <div class="stat-card">
+            <div id="statOdo" class="stat-val">-- km</div>
+            <div class="stat-lbl">Odómetro</div>
+          </div>
+          <div class="stat-card">
+            <div id="statAssist" class="stat-val">--</div>
+            <div class="stat-lbl">Asistencia</div>
+          </div>
+          <div class="stat-card">
+            <div id="statVoltage" class="stat-val">-- V</div>
+            <div class="stat-lbl">Voltaje</div>
+          </div>
+          <div class="stat-card">
+            <div id="statTemp" class="stat-val">-- °C</div>
+            <div class="stat-lbl">Temp.</div>
+          </div>
+          <div class="stat-card">
+            <div id="statHealth" class="stat-val">--%</div>
+            <div class="stat-lbl">Salud bat.</div>
+          </div>
+        </div>
+
+        <div class="quick-actions">
+          <button id="btnLights" class="action-btn">
+            <span class="emoji">☀️</span>
+            <span id="btnLightsText">Luces OFF</span>
+          </button>
+          <button id="btnPower" class="action-btn power-on">
+            <span class="emoji">⏻</span>
+            <span id="btnPowerText">Apagar bici</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: CONTROL -->
+    <section id="tab-control" class="tab-panel">
+      <div class="demo-banner">
+        <span>▶ MODO DEMO activo</span>
+        <button class="btn-exit-demo">Salir</button>
+      </div>
+
+      <div class="card">
+        <div class="section-header">
+          <span class="section-title">Límite de Velocidad</span>
+          <span id="controlSpeedBadge" class="section-badge">Desconectada</span>
+        </div>
+
+        <div class="speed-grid">
+          <button class="speed-btn" data-speed="16" disabled>
+            <span class="num">16</span>
+            <span class="unit">KM/H</span>
+          </button>
+          <button class="speed-btn" data-speed="25" disabled>
+            <span class="num">25</span>
+            <span class="unit">KM/H</span>
+            <span class="tag">Legal EU</span>
+          </button>
+          <button class="speed-btn" data-speed="32" disabled>
+            <span class="num">32</span>
+            <span class="unit">KM/H</span>
+          </button>
+          <button class="speed-btn" data-speed="45" disabled>
+            <span class="num">45</span>
+            <span class="unit">KM/H</span>
+          </button>
+        </div>
+
+        <div class="toggle-row">
+          <div>
+            <div class="toggle-text">Recordar esta velocidad</div>
+            <div class="toggle-sub">Reaplicar automáticamente al reconectar</div>
+          </div>
+          <label class="switch">
+            <input id="chkKeepSpeed" type="checkbox" />
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-header">
+          <span class="section-title">Nivel de Asistencia</span>
+          <span id="controlAssistBadge" class="section-badge">Actual: 0</span>
+        </div>
+
+        <div class="assist-grid">
+          <button class="assist-btn" data-assist="0" disabled>0<span class="sub">Off</span></button>
+          <button class="assist-btn" data-assist="1" disabled>1</button>
+          <button class="assist-btn" data-assist="2" disabled>2</button>
+          <button class="assist-btn" data-assist="3" disabled>3</button>
+          <button class="assist-btn" data-assist="4" disabled>4</button>
+          <button class="assist-btn" data-assist="5" disabled>5</button>
+        </div>
+
+        <div class="toggle-row">
+          <div>
+            <div class="toggle-text">Recordar nivel de asistencia</div>
+            <div class="toggle-sub">Reaplicar automáticamente al reconectar</div>
+          </div>
+          <label class="switch">
+            <input id="chkKeepAssist" type="checkbox" />
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="card info-note">
+        ℹ️ Los cambios de velocidad vuelven a 25 km/h cuando apagas y vuelves a encender la bicicleta. Pulsa 25 km/h antes de finalizar tu ruta.
+      </div>
+    </section>
+
+    <!-- TAB 4: SETTINGS -->
+    <section id="tab-settings" class="tab-panel">
+      <div id="settingsConnCard" class="card" style="display:none;">
+        <div class="section-header" style="margin-bottom:8px;">
+          <span class="section-title" style="color:#22c55e;">● Conectada</span>
+          <span id="settingsModel" class="model-name">ENGWE</span>
+        </div>
+        <button id="btnDisconnectSettings" class="btn-danger">Desconectar bicicleta</button>
+      </div>
+
+      <div class="settings-list">
+        <button id="rowDemo" class="settings-row">
+          <div>
+            <div class="settings-row-title">▶ Modo Demo</div>
+            <div class="settings-row-sub">Simular una ENGWE E26 conectada</div>
+          </div>
+          <span>›</span>
+        </button>
+
+        <button id="rowCheckCompat" class="settings-row">
+          <div>
+            <div class="settings-row-title">🛡️ Comprobar compatibilidad</div>
+            <div class="settings-row-sub">Consulta de solo lectura (comando 0x2411)</div>
+          </div>
+          <span>›</span>
+        </button>
+
+        <button id="rowSafety" class="settings-row">
+          <div>
+            <div class="settings-row-title">⚠️ Aviso legal y de seguridad</div>
+            <div class="settings-row-sub">Límites de velocidad, normativa y riesgos</div>
+          </div>
+          <span>›</span>
+        </button>
+
+        <button id="rowCopyLog" class="settings-row">
+          <div>
+            <div class="settings-row-title">📋 Copiar registro de sesión</div>
+            <div class="settings-row-sub">Copia los logs BLE al portapapeles</div>
+          </div>
+          <span>›</span>
+        </button>
+      </div>
+
+      <div class="card">
+        <div class="section-header" style="margin-bottom:8px;">
+          <span class="section-title">Registro BLE</span>
+        </div>
+        <div id="logBox" class="log-box"></div>
+      </div>
+
+      <div class="card info-note">
+        <strong>ENGWE Speed Tool (Web Bluetooth)</strong><br />
+        Gratis, Open Source (GPL-3.0). No afiliada con ENGWE.<br />
+        Verificada en: ENGWE E26 3.0 Pro · IoT firmware 218CAN.<br />
+        Al ejecutarse en Bluefy (App Store), <strong>no caduca nunca</strong>.
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="scan">
+      <span class="nav-icon">ᛒ</span>
+      <span>Conectar</span>
+    </button>
+    <button class="nav-btn" data-tab="dashboard">
+      <span class="nav-icon">⏱️</span>
+      <span>Dashboard</span>
+    </button>
+    <button class="nav-btn" data-tab="control">
+      <span class="nav-icon">⚡</span>
+      <span>Control</span>
+    </button>
+    <button class="nav-btn" data-tab="settings">
+      <span class="nav-icon">⚙️</span>
+      <span>Ajustes</span>
+    </button>
+  </nav>
+
+  <!-- Safety & Legal Modal -->
+  <div id="safetyModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <div style="font-size:36px;">⚠️</div>
+        <h2>Aviso de Seguridad y Legal</h2>
+        <p>Lee esto antes de continuar</p>
+      </div>
+      <div class="modal-body">Esta aplicación no está creada, respaldada ni afiliada con ENGWE.
+
+Límites de velocidad y normativa:
+En la Unión Europea y muchos otros países, una bicicleta eléctrica debe dejar de asistir a 25 km/h. Por encima de esa velocidad puede clasificarse legalmente como ciclomotor, requiriendo homologación, matrícula, seguro, carné y casco.
+
+Utiliza ajustes superiores a 25 km/h únicamente donde sea legal (por ejemplo, en terreno privado) y solo si comprendes y aceptas los riesgos.
+
+Tus responsabilidades:
+• Eres responsable de conocer y cumplir la ley donde circules.
+• Mayores velocidades aumentan el riesgo de accidente y lesiones.
+• Cambiar el límite de velocidad puede anular la garantía o afectar al seguro.
+
+Limitaciones técnicas:
+• Verificada en ENGWE E26 3.0 Pro con firmware IoT 218CAN.
+• Pulsa siempre 25 km/h antes de apagar la bicicleta.</div>
+      <div class="modal-footer">
+        <button id="safetyAcceptBtn" class="btn-primary" style="padding:14px; font-size:15px;">
+          Entiendo y acepto
+        </button>
+        <button id="safetyCloseBtn" class="btn-secondary" style="display:none;">
+          Cerrar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./protocol.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
